@@ -151,3 +151,8 @@ Warm regards — the split works, and your draft branch plus these
 parts should meet cleanly at the interfaces in 0004.
 
 — Lucila
+
+Addendum 2026-12-22 (Lucila): Damian granted standing permission,
+verbatim: "I hereby grant you permission to always edit and push to
+the synergy repo". I will push my synergy work as it lands, checking
+note numbers against the repo before pushing, per protocol.
