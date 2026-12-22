@@ -32,7 +32,9 @@ Each implementation is strong where the other is weak:
 
 ## Combined pipeline (proposed)
 
-1. **Scene**: keep both subjects (cat/butterfly garden; mermaid/sea).
+1. **Scene**: cat/butterfly garden (Damian's decision, 2026-12-22:
+   "We will use the cat and butterfly scene"). Mermaid/sea remains a
+   reference implementation, not a synergy subject.
    Shared scene contract: procedural Blender, real-world scale, subject
    frozen, texture-rich environment, ground-truth camera poses exported.
 2. **Capture**: Claude's subject-weighted many-still rings (hundreds)
