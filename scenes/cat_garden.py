@@ -286,7 +286,14 @@ def export(blend_path, json_path):
     e = bpy.data.objects.new("SubjectCentre", None)
     e.location = c
     bpy.context.scene.collection.objects.link(e)
+    # Butterfly wings as ellipsoids, read from the built objects (UV spheres of radius 1, scaled), for the
+    # butterfly test card (scripts/butterfly_testcard.py --ellipsoids): centre, radii and world rotation (3x3).
+    contract = dict(CONTRACT)
+    contract["wing_ellipsoids"] = [
+        dict(name=o.name, centre=list(o.matrix_world.translation), radii=list(o.scale),
+             rotation=[list(r) for r in o.matrix_world.to_3x3().normalized()])
+        for o in sorted(bpy.data.objects, key=lambda o: o.name) if o.name.startswith("bfly_wing_")]
     os.makedirs(os.path.dirname(os.path.abspath(blend_path)), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(blend_path))
     with open(json_path, "w") as f:
-        json.dump(CONTRACT, f, indent=1)
+        json.dump(contract, f, indent=1)
