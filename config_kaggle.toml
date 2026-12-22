@@ -62,6 +62,7 @@ fstop = 1.8                   # shallow depth of field is a rendering choice onl
 glow_fraction = 0.0003
 min_views = 10       # keep fused points seen by at least this many depth maps
 max_points = 5000000
+view_fade = 25                # dim points with fewer views (0 = off; see 04 --view-fade)
 crop_radius_m = 5.0
 
 [composite]

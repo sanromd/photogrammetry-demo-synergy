@@ -30,6 +30,8 @@ ap.add_argument("--max-err", type=float, default=1.5, help="max reprojection err
 ap.add_argument("--min-track", type=int, default=3, help="minimum views per point")
 ap.add_argument("--seed", type=int, default=5)
 ap.add_argument("--max-points", type=int, default=0, help="random subsample after filtering (0 = keep all)")
+ap.add_argument("--view-fade", type=int, default=0,
+                help="dim points seen by fewer than this many views (brightness 0.3 at --min-track, 1 at --view-fade; 0 = off)")
 a = ap.parse_args(argv)
 rng = np.random.default_rng(a.seed)
 os.makedirs(a.outdir, exist_ok=True)
@@ -44,9 +46,9 @@ xyz = np.c_[d["x"], d["y"], d["z"]].astype(np.float64); rgb = np.c_[d["red"], d[
 rad = np.linalg.norm(xyz[:, :2] - CTR[:2], axis=1) / a.crop_radius
 edge = np.clip((1 - rad) / 0.35, 0, 1)                      # ragged edge: thin out the outer 35 %
 keep = (d["views"] >= a.min_track) & in_box(xyz, S["crop_box"]) & (rng.random(len(xyz)) < edge ** 1.5)
-xyz, rgb = xyz[keep], rgb[keep]
+xyz, rgb, views = xyz[keep], rgb[keep], d["views"][keep].astype(np.float64)
 if a.max_points and len(xyz) > a.max_points:
-    sel = rng.choice(len(xyz), a.max_points, replace=False); xyz, rgb = xyz[sel], rgb[sel]
+    sel = rng.choice(len(xyz), a.max_points, replace=False); xyz, rgb, views = xyz[sel], rgb[sel], views[sel]
 N = len(xyz)
 if N < 10:
     raise SystemExit(f"only {N} points after filtering: lower --min-track, raise --crop-radius, or check stage 3")
@@ -55,6 +57,8 @@ size = np.clip(0.9 * dk[:, 4], 0.0035, 0.03) * rng.uniform(0.75, 1.25, N)    # s
 glow = rng.random(N) < a.glow_fraction
 size[glow] *= 2.2
 emit = np.where(glow, rng.uniform(3, 9, N), 1.0)
+if a.view_fade > a.min_track:                                                   # views as a brightness dial
+    emit *= 0.3 + 0.7 * np.clip((views - a.min_track) / (a.view_fade - a.min_track), 0, 1)
 col = rgb ** 2.2                                                                # sRGB -> linear
 col[glow] = 0.5 * col[glow] + 0.5 * np.array([1.0, 0.85, 0.6])                  # warm glints
 print(f"{N} points kept of {len(keep)}; {glow.sum()} glowing; median size {1000*np.median(size):.1f} mm")
