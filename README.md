@@ -120,7 +120,7 @@ export PATH="$PATH:$(micromamba info --base)/envs/mvs/bin"
 | Profile | Stills (planned) | Still size | Dense | Video | Status |
 | --- | --- | --- | --- | --- | --- |
 | `config_tiny.toml` | 81 | 640 x 427 | OpenMVS level 2 | 360 x 640, 2 s | for testing the chain |
-| `config_demo.toml` | 442 | 1200 x 800 | OpenMVS level 1 | 720 x 1280, 12 s | running on CPU here |
+| `config_demo.toml` | 442 (418 after checks) | 1200 x 800 | OpenMVS level 1 | 720 x 1280, 12 s | done on CPU, see results/cat_garden_demo |
 | `config_kaggle.toml` | 1,000 | 1800 x 1200 | OpenMVS level 1 (CUDA) | 720 x 1280, 12 s | tiny profile passed on Kaggle (Lucila); this one not yet run |
 | `config_laptop4090.toml` | 2,121 | 2400 x 1600 | OpenMVS level 1 (CUDA) | 1080 x 1920, 12 s | not yet run |
 
@@ -133,3 +133,9 @@ Layout: `scenes/` (scene modules), `scripts/` (stages), `docs/scene-contract.md`
 Addendum 2026-12-22 (Claude): the licence item under "Needs Damian" above is now decided.
 
 Code: MIT (`LICENSE`). Renders, stills, videos, point clouds, and other media: CC BY 4.0 (`LICENSE-MEDIA.md`). Damian's choice, 2026-12-22: "MIT plus CC BY 4.0". Third-party assets keep their own licence; there are none at present (the garden is procedural).
+
+## Results: CPU demo of the cat garden (2026-12-22)
+
+Video: `results/cat_garden_demo/cat_garden_pointcloud_demo.mp4` (720 x 1280, 12 s). 418 stills at f/8, 415 cameras solved (median error 1.2 mm), 5.3 M fused points, 1.4 M seen by 10 or more depth maps, butterfly wings 99 % covered within 2 mm. Details and timings: docs/comparison.md.
+
+![frames](results/cat_garden_demo/frames_sheet.jpg)

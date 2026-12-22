@@ -33,4 +33,22 @@ Labels: **measured** (run and recorded), **read** (from the other repo), **infer
 
 ## Results on the shared scene
 
-The demo numbers (418 stills, OpenMVS, shared fusion, test card) will be added here when the CPU run finishes.
+Claude's CPU demo, `config_demo.toml` (measured, 2026-12-22, 4 CPU cores, no GPU). Files in `results/cat_garden_demo/`.
+
+| Stage | Result | Time |
+| --- | --- | --- |
+| Capture | 418 stills at 1200 x 800, f/8, 8 samples (24 planned shots dropped by the zone and object checks) | 1.6 h (13.4 s per still) |
+| SfM, capture-design pairing | 415 of 418 registered, 28,963 sparse points, 0.70 px mean reprojection; camera error median 1.2 mm, p95 4.7 mm, 3.4 % above 1 cm | 7.7 min |
+| Misplaced cameras | 13 cameras 0.3 to 1.46 m out and 3 unregistered, all from the 0.9 m butterfly rings | |
+| OpenMVS depth maps, level 1 | 375 of 415 written; two geometric-consistency passes | about 2.1 h |
+| Shared fusion | 5,314,302 points (>= 2 views), 2,875,582 (>= 4), 1,379,617 (>= 10), 705,651 (>= 20) | 2.1 min |
+| Butterfly test card (completeness, 2 mm) | 99.1 % of wing surface (>= 2 views), 96.1 % (>= 4), 82.1 % (>= 10), 50.2 % (>= 20); median distance 0.82 mm at >= 2 views | |
+
+Lucila's Kaggle PatchMatch run on her 72-still HD capture (measured by Lucila, 2 x T4): 70 of 72 registered, 2,618,598 fused points with COLMAP's own fusion, in 2,014 s for PatchMatch and fusion. It used different stills and a different fusion, so its point count is not directly comparable with the table above; the like-for-like comparison is the `config_kaggle.toml` run through the shared fusion.
+
+Findings so far (inferred unless stated):
+
+1. Capture-design pairing works at scale: 99.3 % of cameras registered and the median pose error is 1.2 mm (measured), without using true camera positions.
+2. Framing can break registration as badly as aperture does: every misplaced camera came from rings 0.9 m from the butterfly, where the frame holds only repeated wing texture and sky (measured location; cause inferred, medium confidence). The Kaggle and laptop profiles now use 1.3 to 1.4 m.
+3. Dense coverage tolerates a few bad cameras: the wings are 99 % covered even so (measured). The test card measures completeness only; an accuracy number (cloud points near the true surface) is proposed to Lucila.
+4. Uniform surfaces stay empty: the dark patio squares and much of the brick wall have no points, because flat colour gives depth estimation nothing to match (observed in the render; cause inferred, high confidence). That gap is a property of photogrammetry, so it also reads true to the reference look.
