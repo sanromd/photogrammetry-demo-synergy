@@ -121,7 +121,7 @@ export PATH="$PATH:$(micromamba info --base)/envs/mvs/bin"
 | --- | --- | --- | --- | --- | --- |
 | `config_tiny.toml` | 81 | 640 x 427 | OpenMVS level 2 | 360 x 640, 2 s | for testing the chain |
 | `config_demo.toml` | 442 | 1200 x 800 | OpenMVS level 1 | 720 x 1280, 12 s | running on CPU here |
-| `config_kaggle.toml` | 1,059 | 1800 x 1200 | OpenMVS level 1 (CUDA) | 720 x 1280, 12 s | not yet run |
+| `config_kaggle.toml` | 1,000 | 1800 x 1200 | OpenMVS level 1 (CUDA) | 720 x 1280, 12 s | tiny profile passed on Kaggle (Lucila); this one not yet run |
 | `config_laptop4090.toml` | 2,121 | 2400 x 1600 | OpenMVS level 1 (CUDA) | 1080 x 1920, 12 s | not yet run |
 
 Each stage skips finished work, so a rerun resumes. `PG_DEADLINE` (Unix time) stops a stage cleanly before a time limit, with exit code 3. `PG_SCRATCH` moves the large depth maps out of the work folder. Depth maps take about 19 MB each at 1200 x 800 (OpenMVS, measured), so the laptop profile needs about 40 GB of free disk for them (estimate).

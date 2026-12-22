@@ -1,6 +1,6 @@
 # Full profile for Damian's RTX 4090 Laptop GPU (16 GB VRAM). Not yet run; numbers are estimates.
 # Units: metres, millimetres where named, seconds. Scene: the cat and butterfly garden by Lucila (scenes/cat_garden.py).
-# Planned stills: 2121 (shots outside the garden or inside an object are dropped by stage 2).
+# Planned stills: 2121 before the zone and object checks. Butterfly close rings at 1.3 to 1.4 m (0.9 m failed in the demo).
 
 [scene]
 name = "cat_garden"           # module in scenes/
@@ -32,10 +32,10 @@ close = [
   [0.65, 0.0, 1.22, 0, 1.4, 144],
   [0.65, 0.0, 1.22, 25, 1.45, 134],
   [0.65, 0.0, 1.22, 55, 1.5, 77],
-  [1.18, 0.05, 1.6, -15, 0.9, 115],
-  [1.18, 0.05, 1.6, 10, 0.9, 125],
-  [1.18, 0.05, 1.6, 40, 0.95, 96],
-  [1.18, 0.05, 1.6, 75, 1.0, 38],
+  [1.18, 0.05, 1.45, -15, 1.3, 115],
+  [1.18, 0.05, 1.45, 10, 1.3, 125],
+  [1.18, 0.05, 1.45, 40, 1.35, 96],
+  [1.18, 0.05, 1.45, 75, 1.4, 38],
   [-0.55, 0.0, 0.5, 10, 1.3, 125],
   [-0.55, 0.0, 0.5, 40, 1.4, 86],
   [-0.75, 0.08, 1.3, 15, 1.3, 115],
