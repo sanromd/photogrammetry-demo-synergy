@@ -47,7 +47,7 @@ max_features = 20000
 neighbours = 30     # images matched to each image
 pairing = "design"            # "design" (planned positions) or "gt" (true positions, disclosed option)
 mapper = "incremental"        # "global" is faster for thousands of stills (untested here)
-dense = "openmvs"             # "none", "openmvs" (CPU or CUDA build) or "colmap" (PatchMatch, CUDA only)
+dense = "openmvs"             # "none", "openmvs" (CPU or CUDA build) or "colmap" (Lucila's PatchMatch runner, CUDA only)
 dense_level = 1    # OpenMVS resolution level: 0 full, 1 half, 2 quarter
 fusion_args = "--fine-mm 2.0 --coarse-mm 12.0 --min-views 2"
 

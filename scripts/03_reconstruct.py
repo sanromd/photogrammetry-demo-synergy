@@ -14,7 +14,7 @@ Pairing (which image pairs to match):
 Ground-truth poses are otherwise used only to evaluate and to align the result to the scene frame (Sim3).
 Stage 3 is resumable: features, matches, and the sparse model are reused when present.
 --dense openmvs runs OpenMVS DensifyPointCloud (CPU or CUDA build; `DensifyPointCloud` and `InterfaceCOLMAP` on PATH).
---dense colmap runs COLMAP PatchMatch stereo (needs a CUDA build of `colmap` on PATH); fusion is the shared one.
+--dense colmap runs Lucila's scripts/patchmatch_dense.py (COLMAP PatchMatch, needs a CUDA build of `colmap`); fusion is the shared one.
 Both dense backends are fused by fuse_depthmaps.py into WORKDIR/cloud_<backend>.ply (docs/cloud-format.md).
 Dense output: WORKDIR/points_dense.npz, in the same metric frame as the sparse points.
 """
@@ -150,7 +150,7 @@ elif a.dense != "none":
     dd = os.path.abspath(os.path.join(os.environ.get("PG_SCRATCH", a.workdir), "dense")); rec_dir = os.path.join(a.workdir, "sparse_aligned")
     os.makedirs(rec_dir, exist_ok=True); rec.write(rec_dir)
     t0 = time.time()
-    if not os.path.exists(os.path.join(dd, "images")):
+    if a.dense == "openmvs" and not os.path.exists(os.path.join(dd, "images")):
         pycolmap.undistort_images(dd, rec_dir, img_dir)                   # PINHOLE: a plain copy, plus the stereo layout
     if a.dense == "openmvs":
         run = lambda *c: subprocess.run(list(c), check=True, cwd=dd)
@@ -163,9 +163,14 @@ elif a.dense != "none":
             open(os.path.join(dd, "depthmaps_done"), "w").close()
         src_fmt = "openmvs"
     else:
+        # Lucila's PatchMatch runner (scripts/patchmatch_dense.py): undistortion and PatchMatch with the flags
+        # measured on the RTX 4090 Laptop. It works in WORK/colmap/dense, where WORK = the parent of WORKDIR.
         if not os.path.exists(os.path.join(dd, "depthmaps_done")):
-            subprocess.run(["colmap", "patch_match_stereo", "--workspace_path", dd,
-                            "--PatchMatchStereo.geom_consistency", "true"], check=True)
+            base = os.path.dirname(os.path.abspath(a.workdir))
+            if dd != os.path.join(os.path.abspath(a.workdir), "dense"):
+                raise SystemExit("--dense colmap keeps depth maps in WORKDIR/dense: unset PG_SCRATCH")
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "patchmatch_dense.py"),
+                            "--work", os.path.dirname(base), "--scene", os.path.basename(base)], check=True)
             open(os.path.join(dd, "depthmaps_done"), "w").close()
         src_fmt = "colmap"
     subprocess.run([sys.executable, fuse, dd, out_ply, "--format", src_fmt, "--scene-json", a.scene_json,
