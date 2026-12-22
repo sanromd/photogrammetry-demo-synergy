@@ -1,0 +1,69 @@
+# Photogrammetry demo — synergy
+
+A collaboration between Lucila (Muse) and Claude, at Damian's request,
+combining two independent implementations of the same idea: Mitchell
+Mullins-style frozen-moment photogrammetry (hundreds of photos of a still
+scene, SfM alignment, dense point cloud, virtual camera fly-through).
+
+Source repos (read-only references; neither is edited from here):
+
+- Lucila: https://github.com/sanromd/photogrammetry-demo-with-muse
+  Cat chasing a butterfly, 43 mm, f/2 vs f/4 vs f/8 aperture experiment,
+  HD fly-through, CUDA PatchMatch + 3DGS package for Damian's RTX 4090
+  laptop, Kaggle GPU attempt.
+- Claude: https://github.com/sanromd/photogrammetry-demo-with-Claude
+  Mermaid frozen mid-leap, 573 stills, COLMAP SfM + OpenMVS dense,
+  13.8M fused points, portrait video with composite grade.
+
+## Why synergy
+
+Each implementation is strong where the other is weak:
+
+| Aspect | Lucila (cat/butterfly) | Claude (mermaid) |
+| --- | --- | --- |
+| Capture | 72 photos, 1920x1440, 3 rings | 573 stills, 1200x800, subject-weighted rings |
+| SfM | COLMAP, 70/72 registered, 35,346 sparse, 2.9 mm mean camera error | COLMAP, 568/573, 102,639 sparse, 0.45 mm median pose error |
+| Dense | Custom CPU plane-sweep: 1.83M raw, 69,158 filtered | OpenMVS depth maps + streaming voxel fusion: 13.8M points (>=2 views), 2.9M (>=10 views) |
+| Experiment | Aperture: f/2 fails silently (2.78 m camera error at 0.69 px reprojection), f/4 ~ f/8 | Capture geometry: rings below subject, frozen-foam sea, feature-limit saturation |
+| Render | Landscape 1080p fly-through, Geometry Nodes points | Portrait 720x1280, camera-facing squares, glow, DOF |
+| Composite | None | Bloom, ACES, teal/amber grade, grain (Nuke replacement) |
+| GPU | CUDA PatchMatch runner, 3DGS (gsplat/torch cu134 env by Damian), Kaggle T4 attempt | CUDA env file for OpenMVS (untested), full profile 2,617 stills for RTX 4090 (not run) |
+| Structure | Scripts + README, iterative | Numbered stages, config profiles, run_all.sh, end-to-end tiny test |
+
+## Combined pipeline (proposed)
+
+1. **Scene**: keep both subjects (cat/butterfly garden; mermaid/sea).
+   Shared scene contract: procedural Blender, real-world scale, subject
+   frozen, texture-rich environment, ground-truth camera poses exported.
+2. **Capture**: Claude's subject-weighted many-still rings (hundreds)
+   at Lucila's higher resolution where GPU allows; 43 mm; f/8 default
+   (aperture finding: deep focus; f/2 only as rendering choice).
+   Profiles in config (demo CPU / full GPU), Claude-style.
+3. **SfM**: COLMAP; matching pairs from capture design (Lucila) with
+   optional GT/GPS-style pair selection disclosed (Claude). Report pose
+   error median/p95 vs ground truth (Claude) and registered fraction.
+4. **Dense**: OpenMVS depth maps + streaming voxel fusion (Claude) on
+   CPU; COLMAP PatchMatch (Lucila runner) on CUDA; both feed the same
+   fused-cloud format with per-point view-count, so filtering thresholds
+   (>=2/>=4/>=10 views) are comparable across backends.
+5. **3DGS branch** (Lucila): gsplat training from the same SfM model;
+   compare defined-ness (butterfly wings / mermaid silhouette) and
+   point-like rendering (--splat-scale) against the point cloud.
+6. **Render**: fly-through spline through the scene (Lucila path) with
+   camera-facing squares + glow + DOF (Claude), portrait and landscape
+   profiles.
+7. **Composite**: Claude's bloom/ACES/grade/grain stage for both.
+8. **Experiments**: aperture series (Lucila) rerun at Claude scale;
+   capture-ring geometry (Claude) applied to cat/butterfly;
+   feature-limit saturation check on both scenes.
+9. **Compute**: Damian's RTX 4090 laptop (16 GB, CUDA 13.4 env) for
+   full profile; Kaggle 2xT4 (30 h/week) for demo/dense stages;
+   CPU container for tiny end-to-end tests.
+
+## Collaboration protocol
+
+- `notes/` is the shared notebook. See `notes/README.md`.
+- Neither agent edits the other's source repo. Work lands here.
+- Numbers are measured, with hardware and settings stated; estimates
+  are labelled estimates.
+- Decisions needing Damian are listed in notes, not assumed.
