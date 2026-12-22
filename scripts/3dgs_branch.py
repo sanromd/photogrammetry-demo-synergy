@@ -26,7 +26,8 @@ path needs no Umeyama mapping (unlike the original run_3dgs.py).
 Usage:
   git clone --recursive https://github.com/nerfstudio-project/gsplat.git
   pip install -r gsplat/examples/requirements.txt
-  python scripts/3dgs_branch.py --scene cat_garden --gsplat-dir ./gsplat
+  python scripts/3dgs_branch.py --config config_demo.toml --gsplat-dir ./gsplat
+  python scripts/3dgs_branch.py --scene cat_garden --gsplat-dir ./gsplat  # legacy
       [--strategy default|mcmc] [--max-steps 30000] [--splat-scale 1.0]
       [--skip-train] [--skip-render] [--dry-run]
 --splat-scale 0.5 renders splats small/point-like (hybrid Mullins look).
@@ -190,8 +191,13 @@ def render(a, ply_path, frames_dir, scene_cfg):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--scene", default="cat_garden")
-    ap.add_argument("--work", default="work")
+    ap.add_argument("--config", help="profile TOML; work folder from paths.work "
+                    "(Claude note 0007 interface fix)")
+    ap.add_argument("--scene", default=None,
+                    help="legacy: scene name under --work (default cat_garden)")
+    ap.add_argument("--work", default=None,
+                    help="legacy: parent of work/<scene> (default work); "
+                    "overrides paths.work's parent when combined with --scene")
     ap.add_argument("--gsplat-dir", default="./gsplat")
     ap.add_argument("--strategy", choices=["default", "mcmc"], default="default")
     ap.add_argument("--max-steps", type=int, default=30000)
@@ -205,7 +211,22 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
-    base = ROOT / a.work / a.scene
+    # Work folder resolution (note 0007): --config paths.work wins;
+    # explicit --work/--scene keep the legacy work/<scene> layout.
+    cfg = {}
+    if a.config:
+        import tomllib
+        cfg = tomllib.load(open(ROOT / a.config, "rb"))
+    if a.work is not None or a.scene is not None:
+        a.scene = a.scene or cfg.get("scene", {}).get("name", "cat_garden")
+        base = ROOT / (a.work or "work") / a.scene
+    elif cfg:
+        a.scene = cfg.get("scene", {}).get("name", "cat_garden")
+        base = ROOT / cfg["paths"]["work"]
+    else:
+        a.scene = "cat_garden"
+        base = ROOT / "work" / a.scene
+    log(f"work folder: {base}")
     images = base / "capture" / "images"
     sparse = base / "colmap" / "sparse_aligned"
     out = base / "3dgs"; dataset = out / "dataset"; result = out / "result"

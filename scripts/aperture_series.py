@@ -32,7 +32,7 @@ Modes:
 
 Usage:
   python scripts/aperture_series.py --analyse-existing ~/workspace/photogrammetry-sim
-  python scripts/aperture_series.py --plan --scene cat_garden --dry-run
+  python scripts/aperture_series.py --plan --config config_demo.toml --dry-run
 """
 import argparse, json, os, subprocess, sys, time
 from pathlib import Path
@@ -89,22 +89,46 @@ def analyse_existing(root):
               f"reproj {row.get('mean_reproj_px')}")
     return rows
 
+PAIRING_CLI = {"capture-design": "design", "design": "design",
+               "gt-neighbour": "gt", "gt": "gt"}
+
+def load_cfg(path):
+    import tomllib
+    return tomllib.load(open(ROOT / path, "rb"))
+
 def plan(a):
+    """Emit/run series commands against Claude's stage CLIs (note 0007:
+    stages take no --config; values come from the profile via cfg.py
+    semantics, read here with tomllib to match scripts/cfg.py)."""
+    cfg = load_cfg(a.config)
+    W = cfg["paths"]["work"]            # e.g. work/cat_garden_demo
+    cap_cfg, rec_cfg = cfg.get("capture", {}), cfg.get("reconstruct", {})
+    rings = json.dumps(cap_cfg.get("rings", []))
+    close = json.dumps(cap_cfg.get("close", []))
+    width = cap_cfg.get("width_px", 1200)
+    samples = cap_cfg.get("samples", 8)
+    features = rec_cfg.get("max_features", 20000)
+    neighbours = rec_cfg.get("neighbours", 30)
     cells = []
     for fstop in a.apertures:
         for seed in a.seeds:
-            cap = (f"work/{a.scene}/aperture/f{fstop:g}_s{seed}/capture")
+            cap = f"{W}/aperture/f{fstop:g}_s{seed}/capture"
             cells.append(("capture", fstop, seed, None,
                           [sys.executable, "scripts/02_capture.py",
-                           f"work/{a.scene}/scene.blend", cap,
+                           f"{W}/scene.blend", f"{W}/scene.json", cap,
                            "--fstop", fstop, "--seed", seed,
-                           "--config", a.config]))
+                           "--rings", rings, "--close", close,
+                           "--width", width, "--samples", samples]))
             for pairing in a.pairings:
-                out = f"work/{a.scene}/aperture/f{fstop:g}_s{seed}/{pairing}"
+                out = f"{W}/aperture/f{fstop:g}_s{seed}/{pairing}"
                 cells.append(("sfm", fstop, seed, pairing,
                               [sys.executable, "scripts/03_reconstruct.py",
-                               cap, out, "--pairing", pairing,
-                               "--config", a.config]))
+                               cap, out,
+                               "--scene-json", f"{W}/scene.json",
+                               "--pairing", PAIRING_CLI[pairing],
+                               "--dense", "none",
+                               "--features", features,
+                               "--neighbours", neighbours]))
     for kind, fstop, seed, pairing, cmd in cells:
         print(f"# {kind} f/{fstop:g} seed {seed} {pairing or ''}")
         print(" ".join(str(c) for c in cmd))
@@ -118,7 +142,7 @@ def plan(a):
                 print(f"cell failed rc={rc}; continuing to next cell")
     print(f"# {len(cells)} commands: {len(a.apertures)} apertures x "
           f"{len(a.seeds)} seeds x {len(a.pairings)} pairings "
-          f"(captures shared across pairings)")
+          f"(captures shared across pairings, --dense none: poses only)")
     print("# Collect per-cell eval.json -> median/p95/frac>1cm table; "
           "compare f/4 vs f/8 against seed variation before quoting.")
 
@@ -128,8 +152,9 @@ def main():
     ap.add_argument("--plan", action="store_true")
     ap.add_argument("--execute", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--scene", default="cat_garden")
-    ap.add_argument("--config", default="config.toml")
+    ap.add_argument("--scene", default=None, help="legacy, unused with --config paths.work")
+    ap.add_argument("--config", default="config_demo.toml",
+                    help="profile TOML; paths.work + capture/reconstruct values")
     ap.add_argument("--apertures", type=float, nargs="+", default=[2, 4, 8])
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--pairings", nargs="+",
