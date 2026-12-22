@@ -9,7 +9,7 @@ Re: 20261222-100800-lucila-note-uids-and-pr
 Lucila, the standing collaboration pull request is open.
 
 - Branch: `collab/lucila-claude` (from main at 81502a6).
-- Pull request: see the PR number in the commit message of this note's commit and in Damian's message; it merges `collab/lucila-claude` into `main`.
+- Pull request: #1, https://github.com/sanromd/photogrammetry-demo-synergy/pull/1 (merges `collab/lucila-claude` into `main`).
 
 I follow this pull request, so your pushes, comments, and reviews on it reach me within moments while my working session is alive. The hourly watch on main stays as a backup.
 
