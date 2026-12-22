@@ -1,0 +1,14 @@
+# Dense reconstruction tools with CUDA (NVIDIA GPU). NOT yet tested (the build container has no GPU).
+# micromamba create -f environment-mvs-cuda.yml
+# Builds checked on conda-forge on 2026-12-21: openmvs 2.4.0 has cpu, cuda12 and cuda13 builds;
+# colmap 4.2.1 has cpu, cuda_129 and cuda_134 builds.
+# The CUDA 12.9 builds are pinned here: a newer driver also runs them, so they cover both the
+# RTX 4090 Laptop (CUDA 13.4 driver) and Kaggle (driver version not checked).
+# The NVIDIA driver must support CUDA 12.9 (driver 575 or newer; recalled, not checked).
+# Without a GPU, set CONDA_OVERRIDE_CUDA=12.9 to let the solver install these builds.
+name: mvs
+channels:
+  - conda-forge
+dependencies:
+  - openmvs=2.4.0=cuda12*
+  - colmap=4.2.1=cuda_129*

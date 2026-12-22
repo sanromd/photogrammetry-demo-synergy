@@ -141,10 +141,13 @@ json.dump(ev, open(os.path.join(a.workdir, "eval.json"), "w"), indent=1)
 print(json.dumps(ev, indent=1))
 
 fuse = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fuse_depthmaps.py")
-if a.dense != "none":
+out_ply = os.path.join(a.workdir, f"cloud_{a.dense}.ply")
+if a.dense != "none" and os.path.exists(out_ply):
+    print(f"exists: {out_ply} (delete it to fuse again)")
+elif a.dense != "none":
     # Depth maps can be large (OpenMVS: about 19 MB each at 1200 x 800); PG_SCRATCH puts them outside the
     # saved output folder (for Kaggle: /kaggle/temp or /tmp, not /kaggle/working).
-    dd = os.path.join(os.environ.get("PG_SCRATCH", a.workdir), "dense"); rec_dir = os.path.join(a.workdir, "sparse_aligned")
+    dd = os.path.abspath(os.path.join(os.environ.get("PG_SCRATCH", a.workdir), "dense")); rec_dir = os.path.join(a.workdir, "sparse_aligned")
     os.makedirs(rec_dir, exist_ok=True); rec.write(rec_dir)
     t0 = time.time()
     if not os.path.exists(os.path.join(dd, "images")):
@@ -165,7 +168,6 @@ if a.dense != "none":
                             "--PatchMatchStereo.geom_consistency", "true"], check=True)
             open(os.path.join(dd, "depthmaps_done"), "w").close()
         src_fmt = "colmap"
-    out_ply = os.path.join(a.workdir, f"cloud_{a.dense}.ply")
     subprocess.run([sys.executable, fuse, dd, out_ply, "--format", src_fmt, "--scene-json", a.scene_json,
                     *a.fusion_args.split()], check=True)
     nd = int(open(out_ply, "rb").read(400).split(b"element vertex ")[1].split(b"\n")[0])

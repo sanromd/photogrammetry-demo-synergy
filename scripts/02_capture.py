@@ -106,6 +106,7 @@ if a.gpu:
             pass
     for d in p.devices: d.use = True
     scn.cycles.device = "GPU"
+    print("Cycles GPU devices:", [(d.name, d.type) for d in p.devices if d.use] or "none found, rendering on CPU", flush=True)
 
 def place(p):
     pos, aim = Vector(p["pos"]), Vector(p["aim"])

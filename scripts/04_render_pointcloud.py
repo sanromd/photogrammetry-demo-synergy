@@ -129,6 +129,7 @@ if a.gpu:
             pass
     for dv in p.devices: dv.use = True
     scn.cycles.device = "GPU"
+    print("Cycles GPU devices:", [(d.name, d.type) for d in p.devices if d.use] or "none found, rendering on CPU", flush=True)
 
 nf = int(round(a.fps * a.seconds))
 fr = range(nf)

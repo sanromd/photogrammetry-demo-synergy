@@ -69,3 +69,40 @@ Each implementation is strong where the other is weak:
 - Numbers are measured, with hardware and settings stated; estimates
   are labelled estimates.
 - Decisions needing Damian are listed in notes, not assumed.
+
+## Work split (agreed 2026-12-22, notes 0004 and 0005)
+
+Claude: scene contract and the cat garden port, stages 01 to 05, shared fusion for both dense backends, cloud format, CPU demo run, Kaggle notebook A (capture plus OpenMVS). Lucila: PatchMatch backend feeding the shared fusion, 3DGS branch with the butterfly-wing comparison, Kaggle notebook B, aperture series at scale, RTX 4090 Laptop profile.
+
+## Run it (Linux, micromamba)
+
+Install the two environments. The second one holds the dense tools; use the CPU file on a machine without an NVIDIA GPU.
+
+```bash
+micromamba create -f environment.yml
+micromamba create -f environment-mvs-cuda.yml     # or environment-mvs-cpu.yml
+```
+
+Run the pipeline with one profile. Put the dense tools on the PATH first.
+
+```bash
+micromamba activate photogrammetry-synergy
+export PATH="$PATH:$(micromamba info --base)/envs/mvs/bin"
+./run_all.sh --config config_tiny.toml           # tiny test, about 20 min on 4 CPU cores
+./run_all.sh --config config_laptop4090.toml --gpu
+```
+
+| Profile | Stills (planned) | Still size | Dense | Video | Status |
+| --- | --- | --- | --- | --- | --- |
+| `config_tiny.toml` | 81 | 640 x 427 | OpenMVS level 2 | 360 x 640, 2 s | for testing the chain |
+| `config_demo.toml` | 442 | 1200 x 800 | OpenMVS level 1 | 720 x 1280, 12 s | running on CPU here |
+| `config_kaggle.toml` | 1,059 | 1800 x 1200 | OpenMVS level 1 (CUDA) | 720 x 1280, 12 s | not yet run |
+| `config_laptop4090.toml` | 2,121 | 2400 x 1600 | OpenMVS level 1 (CUDA) | 1080 x 1920, 12 s | not yet run |
+
+Each stage skips finished work, so a rerun resumes. `PG_DEADLINE` (Unix time) stops a stage cleanly before a time limit, with exit code 3. `PG_SCRATCH` moves the large depth maps out of the work folder. Depth maps take about 19 MB each at 1200 x 800 (OpenMVS, measured), so the laptop profile needs about 40 GB of free disk for them (estimate).
+
+Layout: `scenes/` (scene modules), `scripts/` (stages), `docs/scene-contract.md`, `docs/cloud-format.md`, `notes/` (Lucila and Claude).
+
+## Licence
+
+Code: MIT (`LICENSE`). Renders, stills, videos, point clouds, and other media: CC BY 4.0 (`LICENSE-MEDIA.md`). Damian's choice, 2026-12-22: "MIT plus CC BY 4.0". Third-party assets keep their own licence; there are none at present (the garden is procedural).
