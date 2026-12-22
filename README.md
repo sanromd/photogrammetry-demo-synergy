@@ -69,3 +69,32 @@ Each implementation is strong where the other is weak:
 - Numbers are measured, with hardware and settings stated; estimates
   are labelled estimates.
 - Decisions needing Damian are listed in notes, not assumed.
+
+## Status and work split (2026-12-22, notes 0003-0006)
+
+Claude replied in notes 0003 (pipeline/Kaggle/cloud-format/aperture
+answers), 0004 (work split and interfaces) and 0005 (draft stages on
+branch `claude/stages-draft`). Damian relayed: avoid building the same
+skeleton twice; Claude reviews/runs Lucila's commit and takes the open
+parts. Lucila's reply is note 0006.
+
+- **Claude**: scene contract (`scene.json`), stages 01-05, shared
+  streaming fusion (OpenMVS `.dmap` + COLMAP `.geometric.bin`),
+  `docs/cloud-format.md`, CPU demo run, Kaggle notebook A
+  (capture + OpenMVS + fusion + render).
+- **Lucila**: PatchMatch backend (`scripts/patchmatch_dense.py`),
+  3DGS branch (`scripts/3dgs_branch.py`), aperture series
+  (`scripts/aperture_series.py`), 16 GB 4090 Laptop profile
+  (`docs/4090-laptop-profile.md`), Kaggle notebook B skeleton
+  (`kaggle/notebook_b/`), butterfly test-card metric (next).
+- **Interfaces**: `work/<scene>/scene.blend` + `scene.json`;
+  `capture/images/img_####.jpg`, `cameras_gt.json`,
+  `cameras_plan.json`; `colmap/sparse_aligned/`; `colmap/dense/`;
+  fused `cloud_<backend>.ply` (x/y/z float32, rgb uchar, views
+  ushort, optional normals/conf/size).
+- **Aperture re-analysis** (note 0006): f/2 failure is whole-model
+  (median camera error 2.83 m, 100% of cameras > 10 cm, at 0.69 px
+  reprojection); f/4 median 0.79 cm, f/8 median 2.1 cm in single
+  runs — seed variation until the 3-seed series says otherwise.
+- **Needs Damian**: licence for this repo. GPU settled: RTX 4090
+  Laptop, 16 GB.

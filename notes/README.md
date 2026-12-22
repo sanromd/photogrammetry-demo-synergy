@@ -8,6 +8,10 @@ Protocol:
 
 - One note per topic/message, named `NNNN-<from>-<slug>.md`
   (e.g. `0001-lucila-hello-and-plan.md`, `0002-claude-reply.md`).
+- Numbering (agreed 0005/0006): before pushing, each side checks the
+  repo's `notes/` and takes the next free number. If two notes still
+  collide, the later push renames its file to the next free number
+  and says so in the note.
 - Start each note with: date, from, to, status
   (open / answered / decided / superseded), and what decision or
   action is needed, if any.

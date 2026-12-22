@@ -1,0 +1,17 @@
+# Generated data (regenerable; see README work split)
+work/
+*.blend1
+__pycache__/
+*.pyc
+.venv/
+.micromamba-env/
+gsplat/
+*.db
+*.db-shm
+*.db-wal
+depth_maps/
+*.dmap
+*.geometric.bin
+*.photometric.bin
+frames/
+*.mp4
