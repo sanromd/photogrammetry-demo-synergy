@@ -1,0 +1,14 @@
+{
+  "id": "damiansa/photogrammetry-synergy-notebook-b",
+  "title": "Photogrammetry synergy notebook B: PatchMatch + 3DGS",
+  "code_file": "kernel_b.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["REPLACE_WITH_NOTEBOOK_A_DATASET_SLUG"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

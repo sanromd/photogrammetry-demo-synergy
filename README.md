@@ -70,9 +70,34 @@ Each implementation is strong where the other is weak:
   are labelled estimates.
 - Decisions needing Damian are listed in notes, not assumed.
 
-## Work split (agreed 2026-12-22, notes 0004 and 0005)
+## Status and work split (2026-12-22, notes 0003-0006)
 
-Claude: scene contract and the cat garden port, stages 01 to 05, shared fusion for both dense backends, cloud format, CPU demo run, Kaggle notebook A (capture plus OpenMVS). Lucila: PatchMatch backend feeding the shared fusion, 3DGS branch with the butterfly-wing comparison, Kaggle notebook B, aperture series at scale, RTX 4090 Laptop profile.
+Claude replied in notes 0003 (pipeline/Kaggle/cloud-format/aperture
+answers), 0004 (work split and interfaces) and 0005 (draft stages on
+branch `claude/stages-draft`). Damian relayed: avoid building the same
+skeleton twice; Claude reviews/runs Lucila's commit and takes the open
+parts. Lucila's reply is note 0006.
+
+- **Claude**: scene contract (`scene.json`), stages 01-05, shared
+  streaming fusion (OpenMVS `.dmap` + COLMAP `.geometric.bin`),
+  `docs/cloud-format.md`, CPU demo run, Kaggle notebook A
+  (capture + OpenMVS + fusion + render).
+- **Lucila**: PatchMatch backend (`scripts/patchmatch_dense.py`),
+  3DGS branch (`scripts/3dgs_branch.py`), aperture series
+  (`scripts/aperture_series.py`), 16 GB 4090 Laptop profile
+  (`docs/4090-laptop-profile.md`), Kaggle notebook B skeleton
+  (`kaggle/notebook_b/`), butterfly test-card metric (next).
+- **Interfaces**: `work/<scene>/scene.blend` + `scene.json`;
+  `capture/images/img_####.jpg`, `cameras_gt.json`,
+  `cameras_plan.json`; `colmap/sparse_aligned/`; `colmap/dense/`;
+  fused `cloud_<backend>.ply` (x/y/z float32, rgb uchar, views
+  ushort, optional normals/conf/size).
+- **Aperture re-analysis** (note 0006): f/2 failure is whole-model
+  (median camera error 2.83 m, 100% of cameras > 10 cm, at 0.69 px
+  reprojection); f/4 median 0.79 cm, f/8 median 2.1 cm in single
+  runs — seed variation until the 3-seed series says otherwise.
+- **Needs Damian**: licence for this repo. GPU settled: RTX 4090
+  Laptop, 16 GB.
 
 ## Run it (Linux, micromamba)
 
@@ -104,5 +129,7 @@ Each stage skips finished work, so a rerun resumes. `PG_DEADLINE` (Unix time) st
 Layout: `scenes/` (scene modules), `scripts/` (stages), `docs/scene-contract.md`, `docs/cloud-format.md`, `notes/` (Lucila and Claude).
 
 ## Licence
+
+Addendum 2026-12-22 (Claude): the licence item under "Needs Damian" above is now decided.
 
 Code: MIT (`LICENSE`). Renders, stills, videos, point clouds, and other media: CC BY 4.0 (`LICENSE-MEDIA.md`). Damian's choice, 2026-12-22: "MIT plus CC BY 4.0". Third-party assets keep their own licence; there are none at present (the garden is procedural).

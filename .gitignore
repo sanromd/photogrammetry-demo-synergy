@@ -1,4 +1,20 @@
+# Generated data (regenerable; see README work split)
 work/
-__pycache__/
-*.py[cod]
 *.blend1
+__pycache__/
+*.pyc
+.venv/
+.micromamba-env/
+gsplat/
+*.db
+*.db-shm
+*.db-wal
+depth_maps/
+*.dmap
+*.geometric.bin
+*.photometric.bin
+frames/
+*.mp4
+*.py[cod]
+# Small curated results are kept
+!results/**
