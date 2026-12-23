@@ -1,6 +1,6 @@
 # Kaggle profile: T4 x2 GPU notebook, 12 h sessions, 20 GB saved output. Stages resume across sessions. Not yet run.
 # Units: metres, millimetres where named, seconds. Scene: the cat and butterfly garden by Lucila (scenes/cat_garden.py).
-# Planned stills: 1059 (shots outside the garden or inside an object are dropped by stage 2).
+# Planned stills: 1059; 1,000 after the zone and object checks (dry run, 2026-12-22). Butterfly close rings at 1.3 to 1.4 m (0.9 m failed in the demo).
 
 [scene]
 name = "cat_garden"           # module in scenes/
@@ -32,10 +32,10 @@ close = [
   [0.65, 0.0, 1.22, 0, 1.4, 72],
   [0.65, 0.0, 1.22, 25, 1.45, 67],
   [0.65, 0.0, 1.22, 55, 1.5, 38],
-  [1.18, 0.05, 1.6, -15, 0.9, 58],
-  [1.18, 0.05, 1.6, 10, 0.9, 62],
-  [1.18, 0.05, 1.6, 40, 0.95, 48],
-  [1.18, 0.05, 1.6, 75, 1.0, 19],
+  [1.18, 0.05, 1.45, -15, 1.3, 58],
+  [1.18, 0.05, 1.45, 10, 1.3, 62],
+  [1.18, 0.05, 1.45, 40, 1.35, 48],
+  [1.18, 0.05, 1.45, 75, 1.4, 19],
   [-0.55, 0.0, 0.5, 10, 1.3, 62],
   [-0.55, 0.0, 0.5, 40, 1.4, 43],
   [-0.75, 0.08, 1.3, 15, 1.3, 58],
@@ -62,6 +62,7 @@ fstop = 1.8                   # shallow depth of field is a rendering choice onl
 glow_fraction = 0.0003
 min_views = 10       # keep fused points seen by at least this many depth maps
 max_points = 5000000
+view_fade = 25                # dim points with fewer views (0 = off; see 04 --view-fade)
 crop_radius_m = 5.0
 
 [composite]

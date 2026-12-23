@@ -48,7 +48,7 @@ if run 4; then
     --width "$(c render.width_px)" --height "$(c render.height_px)" --fps "$(c render.fps)" \
     --seconds "$(c render.seconds)" --samples "$(c render.samples)" --lens "$(c render.lens_mm)" \
     --fstop "$(c render.fstop)" --glow-fraction "$(c render.glow_fraction)" --crop-radius "$(c render.crop_radius_m)" \
-    --min-track "$(c render.min_views)" --max-points "$(c render.max_points)"
+    --min-track "$(c render.min_views)" --max-points "$(c render.max_points)" --view-fade "$(c render.view_fade)"
 fi
 if run 5; then
   echo "== 5 composite"

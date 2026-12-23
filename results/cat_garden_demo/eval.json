@@ -1,0 +1,32 @@
+{
+ "images_total": 418,
+ "images_registered": 415,
+ "pairing": "design",
+ "pairs": 7660,
+ "points": 28963,
+ "mean_track_length": 5.421952145841246,
+ "mean_reproj_error_px": 0.7036560206118515,
+ "sim3_scale": 0.5577247834155257,
+ "cam_pos_err_m": {
+  "median": 0.0012348190147233524,
+  "p95": 0.004666104805797107,
+  "max": 1.4581136218185995,
+  "frac_above_1cm": 0.033734939759036145
+ },
+ "cam_rot_err_deg": {
+  "median": 0.028626426817381503,
+  "p95": 0.14814286380577357,
+  "max": 125.96645769725801
+ },
+ "timing_s": {
+  "features_s": 105.23304867744446,
+  "matching_s": 168.16392040252686,
+  "mapping_s": 189.713458776474
+ },
+ "dense": {
+  "method": "openmvs",
+  "level": 1,
+  "points": 5314302,
+  "seconds": 7324.544819116592
+ }
+}
